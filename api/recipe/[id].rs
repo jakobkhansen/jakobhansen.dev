@@ -1,22 +1,38 @@
-use std::{collections::HashMap, env};
+use std::env;
 
 use cooklang::{Converter, CooklangParser, Extensions};
-use url::Url;
-use vercel_runtime::{run, Body, Error, Request, Response, StatusCode};
+use url::form_urlencoded;
+use vercel_runtime::{run, service_fn, Error, Request, Response, ResponseBody};
 
 #[tokio::main]
 async fn main() -> Result<(), Error> {
-    run(handler).await
+    run(service_fn(handler)).await
 }
 
-pub async fn handler(req: Request) -> Result<Response<Body>, Error> {
-    let parsed_url = Url::parse(&req.uri().to_string()).unwrap();
-    let hash_query: HashMap<String, String> = parsed_url.query_pairs().into_owned().collect();
-    let recipe_name = hash_query.get("id");
+pub async fn handler(req: Request) -> Result<Response<ResponseBody>, Error> {
+    // The URI may be path-only, so read `id` from the query string and fall
+    // back to the last path segment.
+    let recipe_name = req
+        .uri()
+        .query()
+        .and_then(|query| {
+            form_urlencoded::parse(query.as_bytes())
+                .find(|(key, _)| key == "id")
+                .map(|(_, value)| value.into_owned())
+        })
+        .or_else(|| {
+            req.uri()
+                .path()
+                .rsplit('/')
+                .next()
+                .filter(|segment| !segment.is_empty())
+                .map(str::to_string)
+        })
+        .unwrap();
 
     let root = env::current_dir().unwrap();
     let folder = root.join("data/recipes");
-    let file = folder.join(format!("{}.cook", recipe_name.unwrap()));
+    let file = folder.join(format!("{}.cook", recipe_name));
 
     let contents = std::fs::read_to_string(file).unwrap();
 
@@ -27,7 +43,7 @@ pub async fn handler(req: Request) -> Result<Response<Body>, Error> {
     let json = serde_json::to_string(&recipe).unwrap();
 
     Ok(Response::builder()
-        .status(StatusCode::OK)
+        .status(200)
         .header("Content-Type", "application/json")
         .body(json.into())?)
 }

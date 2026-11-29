@@ -4,14 +4,14 @@ use std::{
 };
 
 use cooklang::{Converter, CooklangParser, Extensions};
-use vercel_runtime::{run, Body, Error, Request, Response, StatusCode};
+use vercel_runtime::{run, service_fn, Error, Request, Response, ResponseBody};
 
 #[tokio::main]
 async fn main() -> Result<(), Error> {
-    run(handler).await
+    run(service_fn(handler)).await
 }
 
-pub async fn handler(_req: Request) -> Result<Response<Body>, Error> {
+pub async fn handler(_req: Request) -> Result<Response<ResponseBody>, Error> {
     let root = env::current_dir().unwrap();
     let folder = root.join("data/recipes");
 
@@ -58,7 +58,7 @@ pub async fn handler(_req: Request) -> Result<Response<Body>, Error> {
     let json = serde_json::to_string(&recipes).unwrap();
 
     Ok(Response::builder()
-        .status(StatusCode::OK)
+        .status(200)
         .header("Content-Type", "application/json")
         .body(json.into())?)
 }
