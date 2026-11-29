@@ -4,9 +4,9 @@ version = "0.1.0"
 edition = "2021"
 
 [dependencies]
-tokio = { version = "1", features = ["macros"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 serde_json = { version = "1", features = ["raw_value"] }
-vercel_runtime = { version = "1" }
+vercel_runtime = { version = "2.4" }
 cooklang = "0.14.0"
 url = "2.4.1"
 

@@ -1,4 +1,3 @@
-import remarkFrontmatter from "remark-frontmatter";
 import { ExperienceBox } from "../../components/experience/ExperienceBox";
 import TimePeriod from "../../components/experience/TimePeriod";
 
@@ -86,10 +85,7 @@ export async function getStaticProps() {
         experience.mdx = await new Promise(async (resolve, reject) => {
           resolve(
             await serialize(experience.content, {
-              mdxOptions: {
-                remarkPlugins: [remarkFrontmatter],
-                rehypePlugins: [],
-              },
+              parseFrontmatter: true,
             }),
           );
         });
