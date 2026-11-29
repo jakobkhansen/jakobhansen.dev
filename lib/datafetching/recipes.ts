@@ -1,24 +1,21 @@
-import { Recipe } from "../cooklang/types";
+import { useQuery } from "react-query";
 
-export async function fetchRecipes(): Promise<Recipe[] | null> {
-  const recipes = await fetch(process.env.URL + "/api/recipes");
+export function useFetchRecipes() {
+  const recipes = useQuery(
+    ["recipes"],
+    async () => await fetch("/api/recipes").then((r) => r.json()),
+    { staleTime: 120000 },
+  );
 
-  if (!recipes.ok) {
-    return null;
-  }
-
-  return await recipes.json();
+  return recipes;
 }
 
-export async function fetchRecipe(
-  recipeName: string,
-): Promise<Recipe[] | null> {
-  const url = process.env.URL + "/api/recipe/" + recipeName;
-  const recipe = await fetch(url);
+export function useFetchRecipe(recipeName: string | string[] | undefined) {
+  const recipe = useQuery(
+    ["recipe", recipeName],
+    async () => await fetch("/api/recipe/" + recipeName).then((r) => r.json()),
+    { staleTime: 120000 },
+  );
 
-  if (!recipe.ok) {
-    return null;
-  }
-
-  return await recipe.json();
+  return recipe;
 }

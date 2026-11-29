@@ -1,37 +1,34 @@
-import { GetServerSidePropsContext } from "next";
 import Error from "next/error";
+import { useRouter } from "next/router";
 import { Recipe } from "../../components/food/Recipe";
-import { Recipe as RecipeType } from "../../lib/cooklang/types";
-import { fetchRecipe } from "../../lib/datafetching/recipes";
+import { LoadingSpinner } from "../../components/LoadingSpinner";
+import { useFetchRecipe } from "../../lib/datafetching/recipes";
 
-type Props = {
-  recipe: RecipeType | undefined;
-};
+export default function RecipePage() {
+  const router = useRouter();
+  const recipeName = router.query.id;
 
-export default function RecipePage({ recipe }: Props) {
-  if (!recipe) {
+  if (!router.isReady) {
+    return <LoadingSpinner />;
+  }
+
+  if (typeof recipeName != "string") {
     return <Error statusCode={404} />;
   }
 
-  return <Recipe recipe={recipe} />;
+  return <RecipeView recipeName={recipeName} />;
 }
 
-export async function getServerSideProps(context: GetServerSidePropsContext) {
-  const recipeName = context.params?.id;
+function RecipeView({ recipeName }: { recipeName: string }) {
+  const recipe = useFetchRecipe(recipeName);
 
-  if (!recipeName || typeof recipeName !== "string") {
-    return {
-      props: {
-        recipe: null,
-      },
-    };
+  if (recipe.isLoading) {
+    return <LoadingSpinner />;
   }
 
-  const recipe = await fetchRecipe(recipeName);
+  if (!recipe.data) {
+    return <Error statusCode={404} />;
+  }
 
-  return {
-    props: {
-      recipe,
-    },
-  };
+  return <Recipe recipe={recipe.data} />;
 }
