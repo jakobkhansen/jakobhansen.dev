@@ -12,9 +12,12 @@ export function parseQuantity(quantity: Quantity): string | null {
   switch (quantity.value.type) {
     case "fixed":
       return parseFixedValue(quantity.value.value);
+    case "regular":
+      return parseNumberValue(quantity.value);
     case "many":
       return null;
   }
+  return null;
 }
 
 function parseFixedValue(value: Value) {
@@ -64,5 +67,12 @@ function parseStepItem(item: StepItem, recipe: Recipe): JSX.Element {
       return <span>{item.value}</span>;
     case "cookware":
       return <span>{recipe.cookware[item.index].name}</span>;
+    case "inlineQuantity":
+      return (
+        <span>
+          {parseFixedValue(recipe.inline_quantities[item.index].value)}
+          {recipe.inline_quantities[item.index].unit}
+        </span>
+      );
   }
 }

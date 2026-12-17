@@ -11,6 +11,7 @@ export type Recipe = {
   ingredients: Ingredient[];
   sections: Section[];
   cookware: Cookware[];
+  inline_quantities: InlineQuantity[];
 
   // custom
   extra?: {
@@ -36,6 +37,11 @@ export type Quantity = {
   unit?: string;
 };
 
+export type InlineQuantity = {
+  value: Value;
+  unit?: string;
+};
+
 type QuantityValue =
   | {
       value: Value;
@@ -44,7 +50,8 @@ type QuantityValue =
   | {
       values: Value[];
       type: "many";
-    };
+    }
+  | NumberValue;
 
 export type Value =
   | { value: NumberValue; type: "number" }
@@ -91,6 +98,10 @@ export type StepItem =
     }
   | {
       type: "cookware";
+      index: number;
+    }
+  | {
+      type: "inlineQuantity";
       index: number;
     };
 
