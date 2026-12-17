@@ -15,6 +15,14 @@ export function Recipe({ recipe: r }: Props) {
   return (
     <div className="mdx m-auto max-w-2xl">
       <h1>{metadata.title}</h1>
+      {metadata.sourceLink && (
+        <>
+          Source:<a href={metadata.sourceLink}>{metadata.source || "Link"}</a>
+        </>
+      )}
+      {!metadata.sourceLink && metadata.source && (
+        <div>Source: {metadata.source}</div>
+      )}
       <h2>Ingredients</h2>
       {recipe.sections.map((section, index) => {
         return (

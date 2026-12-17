@@ -27,7 +27,7 @@ function parseFixedValue(value: Value) {
     case "string":
       return value.value;
     case "range":
-      return `${value.start}-${value.end}`;
+      return `${parseNumberValue(value.value.start)}-${parseNumberValue(value.value.end)}`;
   }
 }
 
@@ -72,6 +72,13 @@ function parseStepItem(item: StepItem, recipe: Recipe): JSX.Element {
         <span>
           {parseFixedValue(recipe.inline_quantities[item.index].value)}
           {recipe.inline_quantities[item.index].unit}
+        </span>
+      );
+    case "timer":
+      return (
+        <span>
+          {parseQuantity(recipe.timers[item.index].quantity)}{" "}
+          {recipe.timers[item.index].quantity.unit}
         </span>
       );
   }

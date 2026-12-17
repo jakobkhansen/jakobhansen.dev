@@ -6,12 +6,14 @@ export type Recipe = {
       description: string;
       tags: string[];
       source?: string;
+      sourceLink?: string;
     };
   };
   ingredients: Ingredient[];
   sections: Section[];
   cookware: Cookware[];
   inline_quantities: InlineQuantity[];
+  timers: Timer[];
 
   // custom
   extra?: {
@@ -42,21 +44,28 @@ export type InlineQuantity = {
   unit?: string;
 };
 
+export type Timer = {
+  name?: string;
+  quantity: Quantity;
+};
+
 type QuantityValue =
-  | {
-      value: Value;
-      type: "fixed";
-    }
+  | FixedValue
   | {
       values: Value[];
       type: "many";
     }
   | NumberValue;
 
+export type FixedValue = {
+  value: Value;
+  type: "fixed";
+};
+
 export type Value =
   | { value: NumberValue; type: "number" }
   | { value: string; type: "string" }
-  | { start: number; end: number; type: "range" };
+  | { value: RangeValue; type: "range" };
 
 export type NumberValue =
   | {
@@ -72,6 +81,11 @@ export type NumberValue =
       type: "regular";
       value: number;
     };
+
+type RangeValue = {
+  start: NumberValue;
+  end: NumberValue;
+};
 
 export type Section = {
   name: string | null;
@@ -102,6 +116,10 @@ export type StepItem =
     }
   | {
       type: "inlineQuantity";
+      index: number;
+    }
+  | {
+      type: "timer";
       index: number;
     };
 
